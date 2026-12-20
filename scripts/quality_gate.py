@@ -38,11 +38,22 @@ def secrets() -> bool:
     except (OSError, ValueError, KeyError):
         print("Secret scanner output unavailable.")
         return False
+    try:
+        reviews = json.loads((ROOT / "scripts/reviewed-secret-findings.json").read_text(encoding="utf-8"))
+        approved = {(review["path"], review["type"], review["fingerprint"]) for review in reviews}
+    except (OSError, ValueError, KeyError, TypeError):
+        print("Secret scan review file unavailable or malformed.")
+        return False
+    unexpected = 0
     for path, hits in findings.items():
+        normalized = Path(path).as_posix().replace("\\", "/")
         for hit in hits:
+            if (normalized, hit.get("type"), int(hit["hashed_secret"], 16)) in approved:
+                continue
+            unexpected += 1
             print(f"{path}:{hit.get('line_number', '?')}: potential secret")
-    print(f"Secret scan: {'FAIL' if findings else 'PASS'}")
-    return not findings
+    print(f"Secret scan: {'FAIL' if unexpected else 'PASS'}")
+    return unexpected == 0
 
 
 def main() -> int:

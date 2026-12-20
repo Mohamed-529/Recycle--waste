@@ -1,7 +1,9 @@
 from typing import Literal
+
 from pydantic import BaseModel, Field
 
 Material = Literal["plastic", "glass", "metal", "paper", "organic", "e_waste", "mixed", "unknown"]
+
 
 class Observation(BaseModel):
     material: Material
@@ -9,9 +11,11 @@ class Observation(BaseModel):
     # This endpoint is intentionally manual-only until server-side vision is implemented.
     source: Literal["user_supplied"] = "user_supplied"
 
+
 class AssessmentRequest(BaseModel):
     observations: list[Observation] = Field(min_length=1, max_length=10)
     contaminated: bool = False
+
 
 class Assessment(BaseModel):
     material: Material
@@ -22,9 +26,10 @@ class Assessment(BaseModel):
     evidence_type: Literal["user_supplied"]
     model_verified: bool = False
 
+
 def assess(request: AssessmentRequest) -> Assessment:
     # A deterministic policy fixture, NOT AI detection or a trained confidence estimate.
-    scores: dict[str, float] = {}
+    scores: dict[Material, float] = {}
     for item in request.observations:
         scores[item.material] = max(scores.get(item.material, 0.0), item.confidence)
     ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))
@@ -35,11 +40,17 @@ def assess(request: AssessmentRequest) -> Assessment:
     if ambiguous or risky:
         reason = (
             "Conflicting or low-confidence observations: human inspection required."
-            if ambiguous else
-            "Material requires specialized handling or contamination review."
+            if ambiguous
+            else "Material requires specialized handling or contamination review."
         )
-        return Assessment(material=material, confidence=confidence, decision="needs_review",
-                          recyclable=None, advice=reason, evidence_type="user_supplied")
+        return Assessment(
+            material=material,
+            confidence=confidence,
+            decision="needs_review",
+            recyclable=None,
+            advice=reason,
+            evidence_type="user_supplied",
+        )
     advice = {
         "plastic": "Check local resin acceptance; clean and dry before collection.",
         "glass": "Separate intact glass; follow local accepted-glass rules.",
@@ -47,5 +58,11 @@ def assess(request: AssessmentRequest) -> Assessment:
         "paper": "Keep paper clean and dry.",
         "organic": "Route to composting or approved organic collection.",
     }[material]
-    return Assessment(material=material, confidence=confidence, decision="assessed",
-                      recyclable=True, advice=advice, evidence_type="user_supplied")
+    return Assessment(
+        material=material,
+        confidence=confidence,
+        decision="assessed",
+        recyclable=True,
+        advice=advice,
+        evidence_type="user_supplied",
+    )

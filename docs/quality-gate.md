@@ -18,3 +18,5 @@ Checks: Ruff lint/format, mypy, pytest + branch coverage (85% minimum overall), 
 Tests marked integration must fail on missing required configuration when explicitly selected. No skipped integration tests count as a phase pass: record actual passing live checks and expected assertions. Test real ONNX inference, Mongo spatial/atomic operations, auth/authorization, replay/idempotency, input abuse, receipt integrity and end-to-end recovery as each feature arrives. Run required performance checks separately as specified by the phase contract. Coverage is a floor, not proof of correctness. Do not claim security certification or deployment readiness from scans.
 
 The starting baseline has not been run against this expanded gate. Fix genuine findings during the next phase. Tools are version-bounded but not lockfile-pinned; freeze the resolved environment before release. CI checks do not cover real infrastructure or enforce branch protection by themselves.
+
+Secret review records identify individually checked public evidence values by file, detector and finding fingerprint. New findings still fail the scan.
