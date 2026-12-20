@@ -41,7 +41,7 @@ async def scoped_site(site_id: SiteId, actor: Scope, store: Storage) -> Document
 
 
 @router.get("/{site_id}/verification", response_model=ReviewBundle)
-async def review_bundle(site_id: SiteId, actor: Scope, store: Storage) -> ReviewBundle:
+async def review_bundle(site_id: SiteId, actor: Scope, store: Storage, response: Response) -> ReviewBundle:
     try:
         site = await scoped_site(site_id, actor, store)
         cleanup = await store.db.cleanups.find_one({"_id": site.get("cleanup_id"), "tenant": actor.tenant})
@@ -58,6 +58,7 @@ async def review_bundle(site_id: SiteId, actor: Scope, store: Storage) -> Review
         if cleanup
         else None
     )
+    response.headers["Cache-Control"] = "no-store"
     return ReviewBundle(cleanup=summary, receipt=ReceiptView.model_validate(receipt) if receipt else None)
 
 

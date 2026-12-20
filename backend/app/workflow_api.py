@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Response
 from pymongo.errors import PyMongoError
 
 from .actors import IDENTIFIER, Actor, credentials, signed_in
@@ -52,6 +52,7 @@ class AssignmentDetails(WorkflowResult):
 
 @router.get("/{site_id}/assignment", response_model=AssignmentDetails)
 async def assignment_details(
+    response: Response,
     site_id: Annotated[str, Path(pattern=IDENTIFIER)],
     actor: Annotated[Actor, Depends(signed_in)],
     store: Annotated[SiteStore, Depends(get_site_store)],
@@ -67,6 +68,7 @@ async def assignment_details(
         site.get("facility_id"),
     }:
         raise HTTPException(404, "Site not found")
+    response.headers["Cache-Control"] = "no-store"
     return AssignmentDetails.model_validate(
         {
             **site,

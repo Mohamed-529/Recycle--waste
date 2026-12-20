@@ -9,8 +9,8 @@
 | 4 | PASS | quality_gate.py --integration: 39 offline, 92.18% branch-aware coverage, 5 real tests including Mongo dispatch, revision conflicts, RBAC, audit and replay. |
 | 5 | PASS | quality_gate.py --integration: 43 offline, 93.62% branch-aware coverage, 6 real tests including ONNX plus Mongo cleanup, review, receipt replay and closure. [Verification contract](phase-5-verification.md) |
 | 6 | PASS | quality_gate.py --integration: 46 offline, 94.19% branch-aware coverage, 7 real tests including exact MongoDB impact, replay and demo separation. [Impact methodology](phase-6-impact.md) |
-| 7 | Not started | Final E2E security and regression verification pending |
+| 7 | PASS | python scripts/quality_gate.py --integration: 46 offline and 8 real integration tests passed, 94.20% branch-aware coverage. Real CPU ONNX and MongoDB 9.0.4 E2E verified capture, merge, dispatch, cleanup, receipt and exact demo impact. A forced audit insert failure rolled back the site revision and the same key retried successfully. Ruff, mypy, Bandit, pip-audit, pip check and secret scanning passed. |
 | 8–9 | Not started | UI blocked pending core gates |
 
-Core execution is approved. Phase 7 is next. See the [implementation roadmap](implementation-roadmap.md).
+Core execution stopped after Phase 7 at the requested boundary. See the [implementation roadmap](implementation-roadmap.md).
 Update only changed rows with test command, pass/fail counts, real integration evidence and blockers.
