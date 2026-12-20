@@ -88,5 +88,13 @@ def decide(
     if change.collector_id is not None or change.facility_id is not None:
         raise WorkflowError(422, "Assignment identities are accepted only when assigning")
     if wanted == "TRIAGED":
-        return {"status": wanted, "collector_id": None, "facility_id": None, "review_required": False}
+        return {
+            "status": wanted,
+            "collector_id": None,
+            "facility_id": None,
+            "review_required": False,
+            "cleanup_id": None,
+            "cleanup_state": None,
+            "receipt_id": None,
+        }
     return {"status": wanted}

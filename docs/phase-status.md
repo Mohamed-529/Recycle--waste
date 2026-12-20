@@ -8,8 +8,9 @@
 | 3 | PASS | quality_gate.py --integration: 26 offline, 90.32% coverage, 4 real tests including MongoDB 9.0.4 GeoJSON, concurrent cross-cell dedup, tenant isolation and distinct-image review. [Geospatial contract](phase-3-geospatial.md) |
 | 4 | PASS | quality_gate.py --integration: 39 offline, 92.18% branch-aware coverage, 5 real tests including Mongo dispatch, revision conflicts, RBAC, audit and replay. |
 | 5 | PASS | quality_gate.py --integration: 43 offline, 93.62% branch-aware coverage, 6 real tests including ONNX plus Mongo cleanup, review, receipt replay and closure. [Verification contract](phase-5-verification.md) |
-| 6–7 | Not started | Impact and E2E integration pending |
+| 6 | PASS | quality_gate.py --integration: 46 offline, 94.19% branch-aware coverage, 7 real tests including exact MongoDB impact, replay and demo separation. [Impact methodology](phase-6-impact.md) |
+| 7 | Not started | Final E2E security and regression verification pending |
 | 8–9 | Not started | UI blocked pending core gates |
 
-Core execution is approved. Phase 6 is next. See the [implementation roadmap](implementation-roadmap.md).
+Core execution is approved. Phase 7 is next. See the [implementation roadmap](implementation-roadmap.md).
 Update only changed rows with test command, pass/fail counts, real integration evidence and blockers.

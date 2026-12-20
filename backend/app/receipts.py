@@ -12,6 +12,7 @@ from .cleanup import Review
 from .site_store import Document
 from .workflow import WorkflowError
 
+EvidenceKind = Literal["operational", "demo"]
 RecoveryMaterial = Literal["plastic", "glass", "metal", "paper", "organic", "e_waste"]
 
 
@@ -26,6 +27,7 @@ class FacilityReceipt(BaseModel):
     tare_kg: Decimal = Field(ge=0, max_digits=9, decimal_places=3)
     net_kg: Decimal = Field(gt=0, max_digits=9, decimal_places=3)
     acknowledgement: Literal[True]
+    dataset: EvidenceKind = "operational"
 
     @model_validator(mode="after")
     def reconcile_weights(self) -> "FacilityReceipt":
@@ -61,6 +63,7 @@ def receipt_record(
         "measured_at": receipt.measured_at,
         "receipt_state": "pending_review",
         "acknowledged": True,
+        "dataset": receipt.dataset,
     }
 
 

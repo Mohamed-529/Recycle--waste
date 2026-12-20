@@ -1,6 +1,6 @@
 import os
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
@@ -209,7 +209,9 @@ def decide_recovery(client, route, action, revision, *, key, accepted=True, **ch
     )
 
 
-def receive_material(client, route, revision, *, key, digest="1" * 64, external="demo-receipt"):
+def receive_material(
+    client, route, revision, *, key, digest="1" * 64, external="demo-receipt", dataset="demo"
+):
     return client.post(
         route + "/receipts",
         headers=request_headers("f", key),
@@ -223,6 +225,7 @@ def receive_material(client, route, revision, *, key, digest="1" * 64, external=
             "net_kg": "10.200",
             "measured_at": datetime.now(UTC).isoformat(),
             "acknowledgement": True,
+            "dataset": dataset,
         },
     )
 
@@ -281,3 +284,44 @@ def test_live_cleanup_receipt_and_replay(mongo_app):
     assert receive_material(client, second, 8, key="copied-receipt", external="new-id").status_code == 409
     assert receive_material(client, second, 8, key="copied-id", digest="2" * 64).status_code == 409
     assert database.receipt_digests.count_documents({}) == 1
+
+
+@pytest.mark.integration
+def test_real_impact_excludes_open_duplicate_and_other_tenant_receipts(mongo_app):
+    client, database = mongo_app
+    photo = real_photo()
+    route = delivered_site(client, photo)
+    after = adjust_photo(photo, 0.71)
+    assert submit_cleanup(client, route, after).status_code == 200
+    assert (
+        decide_recovery(
+            client, route, "cleanup/review", 7, key="cleanup-review", same_scene=True, waste_reduced=True
+        ).status_code
+        == 200
+    )
+    assert receive_material(client, route, 8, key="receipt").status_code == 200
+    assert decide_recovery(client, route, "receipts/review", 9, key="review").status_code == 200
+    now = datetime.now(UTC)
+    params = {
+        "start": (now - timedelta(days=1)).isoformat(),
+        "end": (now + timedelta(days=1)).isoformat(),
+        "dataset": "demo",
+    }
+    summary = "/api/impact/summary"
+    assert client.get(summary, params=params, headers=auth_header("d")).json()["verified_receipts"] == 0
+    done = decide_recovery(client, route, "complete", 10, key="complete")
+    assert done.status_code == 200, done.text
+    assert decide_recovery(client, route, "complete", 10, key="complete").json() == done.json()
+    final = client.get(summary, params=params, headers=auth_header("d"))
+    assert final.status_code == 200, final.text
+    assert final.json()["verified_receipts"] == 1
+    assert final.json()["measured_diverted_kg"] == "10.200"
+    assert final.json()["modeled_kg_co2e"] is None
+    assert (
+        client.get(summary, params={**params, "dataset": "operational"}, headers=auth_header("d")).json()[
+            "verified_receipts"
+        ]
+        == 0
+    )
+    assert client.get(summary, params=params, headers=auth_header("b")).status_code == 403
+    assert database.receipts.count_documents({"receipt_state": "verified"}) == 1

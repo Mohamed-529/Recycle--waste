@@ -58,6 +58,9 @@ class SiteStore:
             await self.db.sites.create_index([("tenant", 1), ("public_location", GEOSPHERE)])
             await self.db.reports.create_index([("tenant", 1), ("actor_id", 1), ("key", 1)], unique=True)
             await self.db.sites.create_index([("tenant", 1), ("anchor", 1)], unique=True)
+            await self.db.receipts.create_index(
+                [("tenant", 1), ("receipt_state", 1), ("dataset", 1), ("measured_at", 1)]
+            )
             self._initialized = True
 
     async def report(
