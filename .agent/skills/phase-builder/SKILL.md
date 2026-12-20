@@ -1,10 +1,10 @@
 ---
 name: phase-builder
-description: Implement one requested phase with scoped reads and mandatory verification.
+description: Execute approved phases sequentially with a combined implementation, testing, security and quality gate.
 ---
 # Workflow
-1. Read AGENTS.md once, phase-status.md and the requested section of docs/re-04-spec.md using targeted line reads.
-2. Inspect only affected existing contracts, implementation and tests; search narrowly if needed.
-3. Implement the complete requested scope. Avoid future-phase files. Preserve prior behavior; add focused regression tests.
-4. Run targeted tests while iterating, then `cd backend && python -m pytest -q` once for the gate. Run real integration checks required by that phase.
-5. Update docs/phase-status.md with actual evidence. If blocked, mark partial/blocked and state the missing input. Stop without advancing phase.
+1. Read AGENTS.md once, phase-status.md, docs/quality-gate.md and the active section of docs/re-04-spec.md using targeted reads.
+2. Inspect affected contracts and tests; implement the active scope and its regression/security tests together. No future-phase UI.
+3. Run targeted tests while iterating; run `python scripts/quality_gate.py` from root once for the phase gate (use --integration for required live checks). Verify actual live-test outcomes; skips do not count.
+4. Fix failures without weakening tests or disabling scanners. Record passing checks, coverage, integration evidence and blockers in phase-status.md.
+5. Commit each verified phase; automatically continue through the approved range. Stop on essential blockers or at the final requested phase.
