@@ -38,7 +38,7 @@ UPLOAD_BODY = {
 }
 
 
-async def read_upload(request: Request) -> tuple[bytes, str]:
+async def read_upload(request: Request, *, report: bool = False) -> tuple[bytes, str, str | None]:
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "multipart/form-data":
         raise HTTPException(415, "Expected multipart/form-data")
     body = bytearray()
@@ -53,7 +53,9 @@ async def read_upload(request: Request) -> tuple[bytes, str]:
     async def receive() -> Message:
         return {"type": "http.request", "body": bytes(body), "more_body": False}
 
-    async with Request(request.scope, receive).form(max_files=1, max_fields=0) as form:
+    async with Request(request.scope, receive).form(
+        max_files=1, max_fields=int(report), max_part_size=4096
+    ) as form:
         image = form.get("image")
         if not isinstance(image, UploadFile):
             raise HTTPException(422, "Missing image upload")
@@ -63,14 +65,15 @@ async def read_upload(request: Request) -> tuple[bytes, str]:
         data = await image.read(MAX_IMAGE_BYTES + 1)
         if len(data) > MAX_IMAGE_BYTES:
             raise HTTPException(413, "Image exceeds the upload size limit")
-        return data, mime
+        metadata = form.get("metadata")
+        return data, mime, metadata if isinstance(metadata, str) else None
 
 
 def routes(get_detector: Callable[[], Detector]) -> APIRouter:
     router = APIRouter()
 
     async def detect(request: Request) -> DetectionResult:
-        data, mime = await read_upload(request)
+        data, mime, _ = await read_upload(request)
 
         def infer() -> DetectionResult:
             return get_detector().detect(decode_image(data, mime))
