@@ -1,5 +1,6 @@
 import os
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
@@ -154,3 +155,129 @@ def test_real_dispatch_permissions_and_revision(mongo_app):
     assert audit[-1]["actor_id"] == "collector"
     assert client.get(f"/api/sites/{site}/assignment", headers=auth_header("f")).json()["revision"] == 6
     assert client.get(f"/api/sites/{site}/assignment", headers=auth_header("b")).status_code == 404
+
+
+def real_photo() -> bytes:
+    return Path(os.environ["WASTE_VISION_TEST_IMAGE"]).read_bytes()
+
+
+def adjust_photo(photo: bytes, factor: float) -> bytes:
+    buffer = BytesIO()
+    with Image.open(BytesIO(photo)) as image:
+        ImageEnhance.Brightness(image).enhance(factor).convert("RGB").save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+def request_headers(seed: str, key: str):
+    return {**auth_header(seed), "Idempotency-Key": key}
+
+
+def delivered_site(client, photo, *, prefix="site", lon=0.00001):
+    files = site_files(photo, lon=lon)
+    files["image"] = ("original.jpg", photo, "image/jpeg")
+    created = client.post("/api/sites/report", files=files, headers=request_headers("a", prefix + "-report"))
+    assert created.status_code == 200, created.text
+    route = "/api/sites/" + created.json()["site_id"]
+    states = ["TRIAGED", "ASSIGNED", "ACCEPTED", "IN_TRANSIT", "COLLECTED", "DELIVERED"]
+    for revision, state in enumerate(states):
+        extra = {"collector_id": "collector", "facility_id": "facility"} if state == "ASSIGNED" else {}
+        response = client.patch(
+            route + "/status",
+            headers=request_headers("d" if revision < 2 else "c", f"{prefix}-stage-{revision}"),
+            json={
+                "revision": revision,
+                "status": state,
+                "reason": "integration fixture",
+                **extra,
+            },
+        )
+        assert response.status_code == 200, response.text
+    return route
+
+
+def submit_cleanup(client, route, photo, *, key="cleanup", lon=0.00001, revision=6):
+    files = site_files(photo, lon=lon, revision=revision, captured_at=datetime.now(UTC).isoformat())
+    files["image"] = ("after.jpg", photo, "image/jpeg")
+    return client.post(route + "/verify-cleanup", headers=request_headers("c", key), files=files)
+
+
+def decide_recovery(client, route, action, revision, *, key, accepted=True, **checks):
+    return client.post(
+        route + "/" + action,
+        headers=request_headers("v", key),
+        json={"revision": revision, "accepted": accepted, "reason": "integration fixture", **checks},
+    )
+
+
+def receive_material(client, route, revision, *, key, digest="1" * 64, external="demo-receipt"):
+    return client.post(
+        route + "/receipts",
+        headers=request_headers("f", key),
+        json={
+            "revision": revision,
+            "external_id": external,
+            "evidence_sha256": digest,
+            "material": "plastic",
+            "gross_kg": "12.300",
+            "tare_kg": "2.100",
+            "net_kg": "10.200",
+            "measured_at": datetime.now(UTC).isoformat(),
+            "acknowledgement": True,
+        },
+    )
+
+
+@pytest.mark.integration
+def test_live_cleanup_receipt_and_replay(mongo_app):
+    client, database = mongo_app
+    photo = real_photo()
+    route = delivered_site(client, photo)
+    after = adjust_photo(photo, 0.73)
+    assert submit_cleanup(client, route, photo, key="reused").status_code == 409
+    assert submit_cleanup(client, route, after, lon=1, key="too-far").status_code == 422
+    assert receive_material(client, route, 6, key="premature").status_code == 409
+    assert submit_cleanup(client, route, after).status_code == 200
+    bundle = client.get(route + "/verification", headers=auth_header("v")).json()
+    assert bundle["cleanup"]["evidence_state"] == "pending_review"
+    assert (
+        client.get(route + "/verification/after", headers=auth_header("v")).headers["Cache-Control"]
+        == "no-store"
+    )
+    assert (
+        decide_recovery(
+            client, route, "cleanup/review", 7, key="wrong-scene", same_scene=False, waste_reduced=True
+        ).status_code
+        == 422
+    )
+    assert (
+        decide_recovery(
+            client, route, "cleanup/review", 7, key="checked", same_scene=True, waste_reduced=True
+        ).status_code
+        == 200
+    )
+    assert receive_material(client, route, 8, key="receipt").status_code == 200
+    assert decide_recovery(client, route, "complete", 9, key="early-complete").status_code == 409
+    accepted = decide_recovery(client, route, "receipts/review", 9, key="receipt-review")
+    assert accepted.json()["status"] == "RECEIPT_VERIFIED"
+    assert (
+        decide_recovery(client, route, "receipts/review", 9, key="receipt-review").json() == accepted.json()
+    )
+    assert decide_recovery(client, route, "complete", 10, key="complete").json()["status"] == "VERIFIED"
+    assert database.receipts.count_documents({"receipt_state": "verified", "net_g": 10200}) == 1
+    assert database.cleanups.count_documents({}) == 1
+
+    second = delivered_site(client, adjust_photo(photo, 0.90), prefix="other", lon=0.001)
+    assert submit_cleanup(client, second, after, key="other-reuse", lon=0.001).status_code == 409
+    assert (
+        submit_cleanup(client, second, adjust_photo(photo, 0.52), key="other-cleanup", lon=0.001).status_code
+        == 200
+    )
+    assert (
+        decide_recovery(
+            client, second, "cleanup/review", 7, key="other-review", same_scene=True, waste_reduced=True
+        ).status_code
+        == 200
+    )
+    assert receive_material(client, second, 8, key="copied-receipt", external="new-id").status_code == 409
+    assert receive_material(client, second, 8, key="copied-id", digest="2" * 64).status_code == 409
+    assert database.receipt_digests.count_documents({}) == 1

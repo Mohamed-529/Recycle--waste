@@ -43,7 +43,9 @@ def candidate_query(tenant: str, point: Point, radius: int, field: str = "locati
 class SiteStore:
     def __init__(self, uri: str, database: str, similarity_review: float = 0.82) -> None:
         self.similarity_review = similarity_review
-        self.client: AsyncIOMotorClient[Document] = AsyncIOMotorClient(uri, serverSelectionTimeoutMS=3000)
+        self.client: AsyncIOMotorClient[Document] = AsyncIOMotorClient(
+            uri, serverSelectionTimeoutMS=3000, tz_aware=True
+        )
         self.db = self.client[database]
         self._lock = asyncio.Lock()
         self._initialized = False

@@ -6,6 +6,8 @@ from fastapi import FastAPI
 from .detection_api import routes
 from .domain import Assessment, AssessmentRequest, assess
 from .onnx_detector import configured_detector
+from .recovery_api import verification_routes
+from .recovery_views import router as recovery_views
 from .site_api import site_routes
 from .site_store import SiteStore, configured_store
 from .vision import Detector
@@ -43,6 +45,8 @@ def create_app(
     api.include_router(routes(get_detector))
     api.include_router(site_routes(get_detector))
     api.include_router(workflow_router)
+    api.include_router(verification_routes(get_detector))
+    api.include_router(recovery_views)
     return api
 
 
