@@ -1,13 +1,16 @@
 """Bounded multipart entry point for CPU inference."""
 
 from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.requests import ClientDisconnect
 from starlette.types import Message
 
+from .material_policy import Condition, MaterialAssessment, PolicyUnavailable, assess_material, load_policies
 from .vision import (
     IMAGE_TYPES,
     MAX_IMAGE_BYTES,
@@ -66,7 +69,6 @@ async def read_upload(request: Request) -> tuple[bytes, str]:
 def routes(get_detector: Callable[[], Detector]) -> APIRouter:
     router = APIRouter()
 
-    @router.post("/api/detect", response_model=DetectionResult, openapi_extra=UPLOAD_BODY)
     async def detect(request: Request) -> DetectionResult:
         data, mime = await read_upload(request)
 
@@ -79,5 +81,22 @@ def routes(get_detector: Callable[[], Detector]) -> APIRouter:
             raise HTTPException(422, str(error)) from error
         except DetectorUnavailable as error:
             raise HTTPException(503, "Vision model unavailable") from error
+
+    router.add_api_route(
+        "/api/detect", detect, methods=["POST"], response_model=DetectionResult, openapi_extra=UPLOAD_BODY
+    )
+
+    @router.post("/api/materials/assess", response_model=MaterialAssessment, openapi_extra=UPLOAD_BODY)
+    async def assess(
+        request: Request,
+        locality: Annotated[str, Query(pattern=r"^[a-z0-9-]{1,64}$")],
+        condition: Condition = "unknown",
+    ) -> MaterialAssessment:
+        evidence = await detect(request)
+        try:
+            policy = (await run_in_threadpool(load_policies)).get(locality)
+        except PolicyUnavailable as error:
+            raise HTTPException(503, "Locality policy unavailable") from error
+        return assess_material(evidence, locality, condition, policy, datetime.now(UTC).date())
 
     return router
