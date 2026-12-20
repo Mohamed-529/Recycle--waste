@@ -1,0 +1,7 @@
+{
+  "code": "capability_unavailable",
+  "category": "unsupported_provider",
+  "message": "Java could not start REA's Android bridge using <user-profile>\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-21.0.11.10-hotspot\\bin\\java.exe: Request timed out. Review the retained launcher diagnostics. Review the selected Java/JADX configuration; for a JVM memory limit, review REA_JADX_HEAP_MIB and inherited JVM options such as JAVA_TOOL_OPTIONS.",
+  "normalized_result": {},
+  "raw_cli_output_sha256": "1958d5bb868249385ecf228f43bab07b25167175ce2a145f8890366d525ea970"
+}

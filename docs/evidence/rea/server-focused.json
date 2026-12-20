@@ -1,0 +1,60 @@
+{
+  "evidence_id": "ev_fb72176f5478da87d233db7575b6e4daeac3bcb8828d8b279121db392cf3f120",
+  "operation": "inspect_analysis_view",
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "limitations": [
+    "Boundary extraction covers unshadowed JSON/global coercions plus parse and validation method candidates.",
+    "Child-process extraction covers asynchronous node:child_process creation, literal argv/env/stdio options, exit/error listeners, and kill signals.",
+    "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+    "Configuration extraction covers process.env, process.argv, node:fs reads, and direct logical defaults.",
+    "Event extraction covers EventEmitter-style literal registrations, removals, and dispatch candidates; dynamic names remain unknown.",
+    "Function fingerprints are static candidates; equal digests can remain ambiguous and do not prove behavioral equivalence.",
+    "Graph coverage is incomplete; unavailable facts remain explicit and must not be read as absence.",
+    "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+    "Local data flow does not claim control-flow-sensitive reaching definitions or arbitrary dynamic property resolution.",
+    "Promise ownership covers explicit unshadowed Promise construction, static factories, aggregation, chaining, and await syntax only.",
+    "Request extraction covers fetch, WebSocket, node:http/node:https construction, direct option fields, and exact local response consumers.",
+    "Resource extraction covers built-in filesystem/network acquisition and exact local close/destroy/end handles.",
+    "Semantic analysis was not requested (semantic_analysis: structure-only): no semantic IR, semantic graph or semantic traces were produced. Request semantic_analysis: complete for selected sources to obtain them.",
+    "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+    "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+    "The semantic graph contains static syntax observations and conservative relationship candidates; it does not claim runtime execution.",
+    "Timer extraction covers global or node:timers scheduling and exact local-handle cancellation.",
+    "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code."
+  ],
+  "relationship_coverage": null,
+  "evidence_bundle": {
+    "bytes": 143730,
+    "record_sha256": "4d37f21cec4156928dac33cecf8643b4083dc6a1926b9f4f0b2a6eef2cce01c6"
+  },
+  "normalized_result": {
+    "statistics": {
+      "findings": 21,
+      "invalid_utf8_files": 0,
+      "modules": 0,
+      "nested_asar_containers": 0,
+      "parse_failures": 0,
+      "parsed_javascript_files": 5,
+      "relevant_files": 5,
+      "skipped_javascript_files": 0,
+      "text_bytes_read": 11563,
+      "visited_ast_nodes": 1924
+    },
+    "root_artifact_sha256": "ac07d328ec6b14424679ff41907e90147ab38c2893da801d5ef9245313ba3379",
+    "parent_evidence_id": "ev_fb86df72808a73b265f32f2ef03e5083fc15f6dfd9a4d7b65c791331206a41fa",
+    "parent_digest": "fb86df72808a73b265f32f2ef03e5083fc15f6dfd9a4d7b65c791331206a41fa",
+    "parent_operation": "analyze_javascript_application",
+    "coverage": {
+      "status": "complete-within-view",
+      "examined": 22,
+      "total": 22,
+      "next_offset": null,
+      "exhausted": true
+    }
+  },
+  "raw_cli_output_sha256": "f732371d0d5d8a729cebefa6332bd22329b3e4e4639ddfa47bcbe8d644e011b4"
+}

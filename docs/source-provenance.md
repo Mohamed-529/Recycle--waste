@@ -1,0 +1,9 @@
+# Source provenance and reuse
+
+Reference is [Girish-Garg/JunkSnap](https://github.com/Girish-Garg/JunkSnap), credited to the JunkSnap team. Analysis source is the locally supplied JunkSnap-main.zip, SHA-256 a8027a10de676d0def667e34240758320ac59668dad6565fb79e36072476c4d4, 2,659 archive entries. The ZIP is pinned by digest. No commit ID is asserted for it. The separate app-v0.1.11 APK release is pinned by SHA-256 4c7dfc404fa737f3a5a8a062b21f7f1076b73947dcd5adb522ca1de75b713233, verified against the official release. [Android release](https://github.com/Girish-Garg/JunkSnap/releases/tag/app-v0.1.11)
+
+JunkSnap includes AGPL-3.0 in LICENSE and identifies the Ultralytics training/weights decision in its README. Dataset and model terms should be checked per artifact and redistribution use. The public split listed in JunkSnap's docs includes QR4Change, TACO, garbage_od and D-Fire. This study does not approve their use in the new platform. See JunkSnap docs/ml/eval.md and its training manifests for attribution and check actual upstream licenses before selecting any model or dataset. [GNU AGPL terms](https://www.gnu.org/licenses/agpl-3.0.html)
+
+The analysis records behavior, interfaces, numerical observations and independent design options. This change publishes no JunkSnap implementation, model weights, media, original APK, raw bundle or training material. Keep dependency and dataset records with exact version, digest, license, use and redistribution scope. Any future reuse decision requires license and hackathon eligibility checks. Preserve upstream notices and meet applicable source-offer obligations for covered work.
+
+Target baseline at review start was cccbd0237a16fff8cc451b75d3147bd20b33385b. Its existing code appears in earlier commits. This change does not establish authorship or prove an independent origin for earlier code. Judge prior-work eligibility separately. [Target history](https://github.com/Mohamed-529/Recycle--waste/commits/main/)

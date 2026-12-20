@@ -1,0 +1,34 @@
+{
+  "evidence_id": "ev_2fdfb95572a375f9f03b7344bcd66a1c9aa04db6b31c3d28bf2e6d6d1e6e5dbd",
+  "operation": "analyze_javascript_application",
+  "provider": {
+    "id": "rea-javascript-application",
+    "name": "REA JavaScript application analyzer",
+    "version": "1"
+  },
+  "limitations": [
+    "CommonJS and ESM binding relationships were recovered from inert syntax and resolved only within the inventoried artifact container.",
+    "JavaScript and HTML were parsed as inert text; bundle bootstrap code was never executed.",
+    "No JavaScript inputs were found: the complete inventory contains no files. Select the directory or .asar that holds the application sources; for a desktop installation directory, call inspect_desktop_application or audit_release_exposure.",
+    "Static imports, entrypoints, workers, endpoints, and storage relationships do not prove runtime execution.",
+    "Static paths and relationships may remain unresolved when expressions are dynamic or obfuscated.",
+    "Webpack/Rspack factories were recovered from AST literals; REA did not invoke push handlers or bundle bootstrap code."
+  ],
+  "relationship_coverage": null,
+  "normalized_result": {
+    "statistics": {
+      "relevant_files": 0,
+      "nested_asar_containers": 0,
+      "text_bytes_read": 0,
+      "invalid_utf8_files": 0,
+      "parsed_javascript_files": 0,
+      "skipped_javascript_files": 0,
+      "visited_ast_nodes": 0,
+      "findings": 0,
+      "modules": 0,
+      "parse_failures": 0
+    },
+    "root_artifact_sha256": "b28a57a57239d69019456fc9079821c5f31911fc656d15ff77703cb13991b3b6"
+  },
+  "raw_cli_output_sha256": "59a3e933b286b54125f260c46b260967362f172e0046a57fd3024c7b58a667c9"
+}

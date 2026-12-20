@@ -1,0 +1,32 @@
+{
+  "evidence_id": "ev_90a8af197bd2e5a13c9aa5881d9f872ec036f40308d87dc405008ae1760d6832",
+  "operation": "inspect_analysis_view",
+  "provider": {
+    "id": "rea-analysis-view",
+    "name": "REA analysis view projection",
+    "version": "1"
+  },
+  "limitations": [
+    "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
+    "Logical archive names collide under English (en-US) Unicode case folding; a case-insensitive destination cannot store both spellings. This comparison is not a filesystem observation.",
+    "ZIP inventory lists central-directory entries only. Non-entry bytes, including leading bytes before the first entry such as a self-extractor stub, an APK Signing Block before the central directory or a ZIP comment after it, are not occurrences."
+  ],
+  "relationship_coverage": null,
+  "evidence_bundle": {
+    "bytes": 1578805,
+    "record_sha256": "05fa8541454f55af08065373555d6d5712e50f84a5f18b6036dedfdd1641e8d0"
+  },
+  "normalized_result": {
+    "parent_evidence_id": "ev_40461a5182912354499eea5ad5a840b3868789b16d6ce1835f24d5eb139ee68f",
+    "parent_digest": "40461a5182912354499eea5ad5a840b3868789b16d6ce1835f24d5eb139ee68f",
+    "parent_operation": "inspect_artifact",
+    "coverage": {
+      "status": "complete-within-view",
+      "examined": 2008,
+      "total": 2008,
+      "next_offset": null,
+      "exhausted": true
+    }
+  },
+  "raw_cli_output_sha256": "e4700cb809b0720a808405c0160ac3cc4ac15eed6dbfedf2c5a73859c3ed645f"
+}
