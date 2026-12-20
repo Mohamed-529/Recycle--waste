@@ -6,8 +6,9 @@
 | 1 | PASS | quality_gate.py --integration: 11 offline tests, 99.64% branch-aware coverage, 1 real CPU ONNX API smoke, security and quality checks pass. [Reproduction](phase-1-detection.md) |
 | 2 | PASS | quality_gate.py --integration: 22 offline tests, 99.74% branch-aware coverage, 2 real ONNX API smokes and clean quality/security checks. Unmapped litter and unconfigured local policy return unknown. |
 | 3 | PASS | quality_gate.py --integration: 26 offline, 90.32% coverage, 4 real tests including MongoDB 9.0.4 GeoJSON, concurrent cross-cell dedup, tenant isolation and distinct-image review. [Geospatial contract](phase-3-geospatial.md) |
-| 4–7 | Not started | Recovery, verification, impact and E2E integration pending |
+| 4 | PASS | quality_gate.py --integration: 39 offline, 92.18% branch-aware coverage, 5 real tests including Mongo dispatch, revision conflicts, RBAC, audit and replay. |
+| 5–7 | Not started | Verification, impact and E2E integration pending |
 | 8–9 | Not started | UI blocked pending core gates |
 
-Core execution is approved. Phase 4 is next. See the [implementation roadmap](implementation-roadmap.md).
+Core execution is approved. Phase 5 is next. See the [implementation roadmap](implementation-roadmap.md).
 Update only changed rows with test command, pass/fail counts, real integration evidence and blockers.

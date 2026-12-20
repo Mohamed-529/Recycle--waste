@@ -20,6 +20,10 @@ def actors_file(monkeypatch, tmp_path):
             ("a", "resident", "north", "reporter"),
             ("b", "resident", "south", "reporter"),
             ("d", "dispatcher", "north", "dispatcher"),
+            ("c", "collector", "north", "collector"),
+            ("e", "other-collector", "north", "collector"),
+            ("f", "facility", "north", "recycler"),
+            ("v", "verifier", "north", "verifier"),
         ]
     ]
     file.write_text(json.dumps(entries))

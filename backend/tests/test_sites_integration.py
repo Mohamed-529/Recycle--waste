@@ -93,3 +93,64 @@ def test_nearby_distinct_image_requires_review(mongo_app):
     report = database.reports.find_one({"key": "second"})
     assert report["candidate_similarity"] is not None
     assert report["candidate_likely_match"] is True
+
+
+@pytest.mark.integration
+def test_real_dispatch_permissions_and_revision(mongo_app):
+    client, database = mongo_app
+    data = Path(os.environ["WASTE_VISION_TEST_IMAGE"]).read_bytes()
+    files = site_files(data)
+    files["image"] = ("photo.jpg", data, "image/jpeg")
+    created = client.post(
+        "/api/sites/report",
+        files=files,
+        headers={
+            **auth_header("a"),
+            "Idempotency-Key": "report",
+        },
+    )
+    assert created.status_code == 200, created.text
+    site = created.json()["site_id"]
+    route = f"/api/sites/{site}/status"
+
+    def update(key, state, revision, seed, **values):
+        payload = {"status": state, "revision": revision, "reason": "integration test", **values}
+        return client.patch(route, headers={**auth_header(seed), "Idempotency-Key": key}, json=payload)
+
+    assert (
+        update("skip", "ASSIGNED", 0, "d", collector_id="collector", facility_id="facility").status_code
+        == 409
+    )
+    assert update("triage", "TRIAGED", 0, "d").status_code == 200
+    assert (
+        update("foreign", "ASSIGNED", 1, "d", collector_id="foreign", facility_id="facility").status_code
+        == 422
+    )
+    assert (
+        update("assign", "ASSIGNED", 1, "d", collector_id="collector", facility_id="facility").status_code
+        == 200
+    )
+    assert update("accept", "ACCEPTED", 2, "e").status_code == 403
+    assert update("accept", "ACCEPTED", 2, "c").status_code == 200
+    assert update("stale", "IN_TRANSIT", 2, "c").status_code == 409
+    assert update("accept", "IN_TRANSIT", 3, "c").status_code == 409
+    assert update("accept", "ACCEPTED", 2, "c").json()["revision"] == 3
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        race_a = pool.submit(update, "travel-a", "IN_TRANSIT", 3, "c")
+        race_b = pool.submit(update, "travel-b", "IN_TRANSIT", 3, "c")
+        assert sorted((race_a.result().status_code, race_b.result().status_code)) == [200, 409]
+    assert update("collect", "COLLECTED", 4, "c").status_code == 200
+    assert update("deliver", "DELIVERED", 5, "c").status_code == 200
+    audit = list(database.workflow_events.find({"site_id": site}).sort("result.revision"))
+    assert [item["after"] for item in audit] == [
+        "TRIAGED",
+        "ASSIGNED",
+        "ACCEPTED",
+        "IN_TRANSIT",
+        "COLLECTED",
+        "DELIVERED",
+    ]
+    assert audit[-1]["actor_id"] == "collector"
+    assert client.get(f"/api/sites/{site}/assignment", headers=auth_header("f")).json()["revision"] == 6
+    assert client.get(f"/api/sites/{site}/assignment", headers=auth_header("b")).status_code == 404

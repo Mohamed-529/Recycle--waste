@@ -55,7 +55,7 @@ def test_site_routes(actors_file):
     with TestClient(create_app(EmptyDetector, lambda: store)) as client:
         assert client.post(path, files=site_files(png())).status_code == 401
         assert (
-            client.post(path, headers={**headers, **auth_header("c")}, files=site_files(png())).status_code
+            client.post(path, headers={**headers, **auth_header("x")}, files=site_files(png())).status_code
             == 401
         )
         assert (

@@ -9,6 +9,7 @@ from .onnx_detector import configured_detector
 from .site_api import site_routes
 from .site_store import SiteStore, configured_store
 from .vision import Detector
+from .workflow_api import router as workflow_router
 
 
 def create_app(
@@ -41,6 +42,7 @@ def create_app(
 
     api.include_router(routes(get_detector))
     api.include_router(site_routes(get_detector))
+    api.include_router(workflow_router)
     return api
 
 
