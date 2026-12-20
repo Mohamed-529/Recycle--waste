@@ -31,6 +31,9 @@ Reuse the existing JunkSnap ZIP research in docs/re-01-03-junksnap-audit.md and 
 | 5 Cleanup verification | JunkSnap evidence research; [OpenCLIP](https://github.com/mlfoundations/open_clip) (embedding interface; similarity alone cannot verify recovery) |
 | 6 Impact | [openLCA modules](https://github.com/GreenDelta/olca-modules) (LCA modeling patterns); verified receipt ledger and authoritative versioned environmental factors |
 | 7 Verification | Existing scripts/quality_gate.py and backend/requirements-dev.txt; do not clone testing tools |
+| 8 UI | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (maps); [shadcn/ui](https://github.com/shadcn-ui/ui) (accessible component patterns, original visual design) |
+| 8 Browser quality | [Playwright](https://github.com/microsoft/playwright), [axe-core](https://github.com/dequelabs/axe-core) (browser/a11y tests; use packages, no vendor clone) |
+| 9 Release | [Docker Compose](https://github.com/docker/compose) (reproducible services); [Trivy](https://github.com/aquasecurity/trivy) (image/config/SBOM scanning) |
 
 ## Scoped REA workflow
 - Use [REA](https://github.com/morluto/rea) only if existing evidence and official interfaces do not resolve an active phase gap. Reuse previous sanitized REA records.
@@ -40,5 +43,5 @@ Reuse the existing JunkSnap ZIP research in docs/re-01-03-junksnap-audit.md and 
 - Implement independently and preserve attribution. Repository license metadata does not establish model-weight, dataset or asset rights. Ultralytics is AGPL-3.0; do not incorporate its covered code or weights without resolving applicable terms. Never disguise copied implementation.
 - Keep references out of production dependencies unless technically necessary and license-compatible. Stop on essential unresolved blockers.
 
-## Autonomous core execution
-When approved for phases 1–7, run sequentially without repeated approvals: resolve active technical gap (REA only if needed), implement functionality and tests/security together, run quality gate and required actual integration checks, fix failures, update phase status, commit/push verified phase to main, continue. Stop after Phase 7; no frontend or deployment.
+## Autonomous phase execution
+Run only the explicitly approved phase range, sequentially without repeated approvals: resolve active gaps (REA only if needed), implement functionality and tests/security together, run all applicable gates, fix failures, update phase status, commit/push verified phase to main, continue. Stop at the approved boundary. Phase 8–9 may start after verified Phase 7; preserve passing core behavior. For 8–9, read docs/ui-release-gates.md once and the active phase contract.
