@@ -1,0 +1,17 @@
+# Context indexing exclusions (agent support varies).
+vendor/
+node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.git/
+dist/
+build/
+coverage/
+*.pyc
+*.lock
+package-lock.json
+uv.lock
+*.onnx
+*.pt

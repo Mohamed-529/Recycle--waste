@@ -8,3 +8,12 @@ node_modules/
 dist/
 coverage/
 *.pyc
+vendor/
+venv/
+build/
+*.onnx
+*.pt
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
