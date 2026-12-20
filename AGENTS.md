@@ -19,10 +19,26 @@
 Python 3.11+, FastAPI, Motor/MongoDB (2dsphere + geohash-7), ONNXRuntime, Pillow/OpenCV, NumPy; React/Vite/Tailwind/MapLibre in Phase 8.
 Only add runtime requirements needed for the current work. Pin reproducible dependencies before release.
 
-## Optional vendor reference map (local, never scan recursively)
-These paths are proposed lookup locations, not verified installed files or dependencies.
-- TACO labels: `vendor/taco/detector/dataset.py`
-- YOLO interface reference: `vendor/ultralytics/ultralytics/models/yolo/model.py`
-- Embedding interface: `vendor/open_clip/src/open_clip/factory.py`
-- Prior research: `docs/re-01-03-junksnap-audit.md`; source references and license in linked study.
-- If a reference is missing, use documented model interfaces or report the blocker; do not invent file contents.
+## Phase reference map (use only for unresolved gaps)
+Reuse the existing JunkSnap ZIP research in docs/re-01-03-junksnap-audit.md and docs/rea-execution-evidence.md first. Repository links are candidate references, not approved dependencies or mandatory integrations.
+
+| Phase | Targeted reference |
+|---|---|
+| 1 Detection | [Ultralytics](https://github.com/ultralytics/ultralytics) (YOLO inference/export pattern); [ONNX Runtime](https://github.com/microsoft/onnxruntime) (CPU execution) |
+| 2 Material classification | [TACO](https://github.com/pedropro/TACO) (taxonomy, annotation format); independently validate local acceptance rules |
+| 3 Geospatial | JunkSnap spatial research; [MongoDB Python driver](https://github.com/mongodb/mongo-python-driver) (GeoJSON queries, indexes, atomic operations) |
+| 4 Recovery dispatch | [VROOM](https://github.com/VROOM-Project/vroom) (capacity and routing constraints; optional, not required for basic assignment) |
+| 5 Cleanup verification | JunkSnap evidence research; [OpenCLIP](https://github.com/mlfoundations/open_clip) (embedding interface; similarity alone cannot verify recovery) |
+| 6 Impact | [openLCA modules](https://github.com/GreenDelta/olca-modules) (LCA modeling patterns); verified receipt ledger and authoritative versioned environmental factors |
+| 7 Verification | Existing scripts/quality_gate.py and backend/requirements-dev.txt; do not clone testing tools |
+
+## Scoped REA workflow
+- Use [REA](https://github.com/morluto/rea) only if existing evidence and official interfaces do not resolve an active phase gap. Reuse previous sanitized REA records.
+- Select at most two relevant references per phase; read only necessary files and license/model/dataset terms. Record source URL, commit/version, paths, findings and limitations in a compact phase note.
+- Analyze supported targeted artifacts with REA. For unsupported languages/artifacts, use focused source inspection and label it accurately; never claim REA coverage that did not occur.
+- Cache findings; do not recursively scan vendor, reanalyze unchanged artifacts, or download whole repositories/large models unnecessarily. If local vendor copies exist, use the exact relevant paths.
+- Implement independently and preserve attribution. Repository license metadata does not establish model-weight, dataset or asset rights. Ultralytics is AGPL-3.0; do not incorporate its covered code or weights without resolving applicable terms. Never disguise copied implementation.
+- Keep references out of production dependencies unless technically necessary and license-compatible. Stop on essential unresolved blockers.
+
+## Autonomous core execution
+When approved for phases 1–7, run sequentially without repeated approvals: resolve active technical gap (REA only if needed), implement functionality and tests/security together, run quality gate and required actual integration checks, fix failures, update phase status, commit/push verified phase to main, continue. Stop after Phase 7; no frontend or deployment.
