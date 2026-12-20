@@ -9,6 +9,7 @@ from .impact_api import router as impact_router
 from .onnx_detector import configured_detector
 from .recovery_api import verification_routes
 from .recovery_views import router as recovery_views
+from .session_api import router as session_router
 from .site_api import site_routes
 from .site_store import SiteStore, configured_store
 from .vision import Detector
@@ -49,6 +50,7 @@ def create_app(
     api.include_router(verification_routes(get_detector))
     api.include_router(recovery_views)
     api.include_router(impact_router)
+    api.include_router(session_router)
     return api
 
 

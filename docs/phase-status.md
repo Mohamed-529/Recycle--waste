@@ -10,8 +10,8 @@
 | 5 | PASS | quality_gate.py --integration: 43 offline, 93.62% branch-aware coverage, 6 real tests including ONNX plus Mongo cleanup, review, receipt replay and closure. [Verification contract](phase-5-verification.md) |
 | 6 | PASS | quality_gate.py --integration: 46 offline, 94.19% branch-aware coverage, 7 real tests including exact MongoDB impact, replay and demo separation. [Impact methodology](phase-6-impact.md) |
 | 7 | PASS | python scripts/quality_gate.py --integration: 46 offline and 8 real integration tests passed, 94.20% branch-aware coverage. Real CPU ONNX and MongoDB 9.0.4 E2E verified capture, merge, dispatch, cleanup, receipt and exact demo impact. A forced audit insert failure rolled back the site revision and the same key retried successfully. Ruff, mypy, Bandit, pip-audit, pip check and secret scanning passed. |
-| 8 | Ready to start | Phase 7 gate reported PASS; implement and verify UI against real API | 
+| 8 | PASS | python scripts/ui_gate.py: 4 frontend unit tests, 2 real Chromium flows across all five roles, WCAG 2.1 AA axe checks, 47 backend offline and 8 real integration tests, 94.35% branch coverage. Build, lint, audit, browser security and secret scan passed. [UI verification](phase-8-ui.md) |
 | 9 | Pending | Depends on verified Phase 8 and release/deployment gates |
 
-Core execution stopped after Phase 7 at the requested boundary. Phase 8–9 execution instructions: [UI and release gates](ui-release-gates.md). See the [implementation roadmap](implementation-roadmap.md).
+Phase 8 is verified. Phase 9 is next. Phase 8–9 execution instructions: [UI and release gates](ui-release-gates.md). See the [implementation roadmap](implementation-roadmap.md).
 Update only changed rows with test command, pass/fail counts, real integration evidence and blockers.
