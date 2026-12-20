@@ -1,23 +1,37 @@
-# Recycle--waste
+# Recycle Waste
 
-Independent waste recovery and recycling operations prototype for Arbiter Hacks V1 — Rethinking Waste track.
+A waste recovery and recycling operations prototype for Arbiter Hacks V1 — Rethinking Waste.
 
-**Status:** architecture and local-first backend foundation in progress. No trained waste-vision model, live collector network, or measured recycling impact is claimed yet.
+## Mission
+Turn waste reports into actionable recovery workflows and verifiable recycling outcomes.
 
-## Goal
-Move from `report a dump` to `identify material → verify evidence → dispatch recovery → verify collection → measure diversion`.
+## Product workflow
+Capture waste evidence → identify material → assess recyclability → deduplicate reports → coordinate collection → verify recovery → measure diversion.
 
-## Engineering
-- Python 3.11+ / FastAPI for typed APIs and deterministic domain rules.
-- MongoDB GeoJSON/2dsphere for production geospatial indexing (planned; initial local prototype will be isolated).
-- Vision models behind provider interfaces; real inference must be evidenced before being advertised.
-- React / TypeScript interface, background tasks, and deployment to follow core verification.
+## Implementation status
+The initial FastAPI assessment policy accepts user-supplied material observations and flags ambiguous or contaminated materials for review. Live vision inference, geospatial persistence, collection dispatch and verified impact reporting are planned. Automated tests are included; execution status is not yet verified.
 
-## Study / attribution
-The engineering study was informed by [JunkSnap](https://github.com/Girish-Garg/JunkSnap), supplied for analysis under AGPL-3.0. No JunkSnap source code is included in this repository. The architecture notes document separately what was observed and what is original or proposed. If source is later reused, licensing obligations must be reassessed.
+## Architecture
+- Python / FastAPI: typed API contracts and assessment policy.
+- MongoDB / GeoJSON: planned spatial indexing and persistence.
+- React / TypeScript: planned citizen and operator interfaces.
+- Provider-independent vision and evidence processing: planned.
 
-## Roadmap
-See `docs/re-01-02-blueprint.md`, `docs/re-03-drawbacks.md`, and `docs/re-04-architecture.md`. The implementation will prioritize verifiable detection, recycling decisions, geospatial deduplication, recovery lifecycle and honest measured outcomes. Do not present mocks as live provider results.
+## Local development
+```bash
+cd backend
+python -m venv .venv
+# Activate the virtual environment for your OS.
+pip install -r requirements.txt
+pytest -q
+uvicorn app.main:app --reload
+```
 
-## Hackathon integrity
-Use real commit dates. Credit referenced projects, models, datasets and services. Confirm organizer policy on reuse / pre-existing work before submitting.
+API documentation: http://127.0.0.1:8000/docs
+
+## Engineering documentation
+- [Architecture and roadmap](docs/re-04-architecture.md)
+- [Research and source attribution](docs/re-01-02-blueprint.md)
+- [Engineering tradeoffs](docs/re-03-drawbacks.md)
+
+Measured recycling outcomes will require verified recovery receipts. Estimated environmental impact will be reported separately.
