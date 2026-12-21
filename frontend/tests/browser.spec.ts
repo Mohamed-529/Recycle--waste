@@ -75,7 +75,8 @@ test('mobile, keyboard, real missing-data and browser security', async ({ page }
 
 test('all five roles complete a real report-to-impact lifecycle', async ({ page }) => {
   await page.goto('/')
-  await page.screenshot({ path: 'test-results/loopline-overview.png' })
+  await expect(page).toHaveTitle(/ReclaimLoop/)
+  await page.screenshot({ path: 'test-results/reclaimloop-overview.png' })
   await signIn(page, 'reporter')
   await nav(page, 'Report waste').click()
   await page.getByLabel('Waste image').setInputFiles({ name: 'plain.txt', mimeType: 'text/plain', buffer: Buffer.from('bad') })

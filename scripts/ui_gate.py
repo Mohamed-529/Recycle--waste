@@ -13,7 +13,7 @@ from contextlib import ExitStack
 from hashlib import sha256
 from pathlib import Path
 from urllib.error import URLError
-from urllib.request import build_opener, ProxyHandler
+from urllib.request import ProxyHandler, build_opener
 from uuid import uuid4
 
 from PIL import Image, ImageEnhance
@@ -53,7 +53,7 @@ def stop(process: subprocess.Popen) -> None:
 def browser(npm: str, argv: argparse.Namespace) -> None:
     uri = os.environ["WASTE_TEST_MONGO_URI"]
     photo = Path(os.environ["WASTE_VISION_TEST_IMAGE"]).resolve(strict=True)
-    database = f"waste_ui_{uuid4().hex}"
+    database = f"waste_ui_{uuid4().hex[:16]}"
     with MongoClient(uri, serverSelectionTimeoutMS=5000) as client, ExitStack() as stack:
         if not client.admin.command("hello").get("setName"):
             raise RuntimeError("A real MongoDB replica set is required")

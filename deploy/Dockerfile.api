@@ -1,15 +1,20 @@
-FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS packages
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS packages
 WORKDIR /build
+RUN apt-get update && apt-get dist-upgrade -y && \
+    apt-get install -y --no-install-recommends python3 python3-venv python3-pip ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 COPY deploy/runtime.lock .
-RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: --no-deps -r runtime.lock && \
+RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: --no-deps -r runtime.lock && \
     /opt/venv/bin/pip check && /opt/venv/bin/pip uninstall --yes pip
 
-FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 ARG RELEASE_REVISION=local
 LABEL org.opencontainers.image.revision=$RELEASE_REVISION
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get dist-upgrade -y && \
+    apt-get install -y --no-install-recommends python3 ca-certificates libstdc++6 libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-RUN python -m pip uninstall --yes pip
 COPY --from=packages /opt/venv /opt/venv
 COPY backend/app ./app
 COPY deploy/mongo_init.py /app/mongo_init.py

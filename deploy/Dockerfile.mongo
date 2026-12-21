@@ -1,0 +1,14 @@
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS jsyaml
+WORKDIR /pkg
+RUN npm pack js-yaml@4.3.2 && tar -xzf js-yaml-4.3.2.tgz
+
+FROM mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+ARG RELEASE_REVISION=local
+LABEL org.opencontainers.image.revision=$RELEASE_REVISION
+RUN apt-get update && apt-get dist-upgrade -y && \
+    dpkg --purge --force-depends mongodb-database-tools mongodb-org-database-tools-extra mongodb-org-tools && \
+    rm -rf /usr/local/bin/gosu /opt/js-yaml /var/lib/apt/lists/*
+COPY --from=jsyaml /pkg/package/package.json /opt/js-yaml/package.json
+COPY --from=jsyaml /pkg/package/dist /opt/js-yaml/dist
+USER 999:999
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s CMD ["mongosh", "--quiet", "--eval", "db.adminCommand({ping:1})"]

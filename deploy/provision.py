@@ -1,4 +1,4 @@
-"""Create private runtime files for an isolated Loopline deployment."""
+"""Create private runtime files for an isolated ReclaimLoop deployment."""
 
 import argparse
 import json

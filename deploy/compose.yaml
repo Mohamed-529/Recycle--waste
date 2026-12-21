@@ -1,6 +1,11 @@
 services:
   mongo:
-    image: mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    image: loopline-mongo:${WASTE_IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.mongo
+      args:
+        RELEASE_REVISION: ${WASTE_RELEASE_REVISION:-local}
     user: "999:999"
     entrypoint: ["/bin/bash", "-ec"]
     command:

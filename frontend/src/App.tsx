@@ -69,7 +69,7 @@ export function App() {
   return <div className="shell">
     <a className="skip" href="#main">Skip to content</a>
     <aside className="rail">
-      <button className="brand" onClick={() => navigate('overview')}><span className="brand-mark"><Recycle size={23} /></span><span>Loopline<small>Waste recovery</small></span></button>
+      <button className="brand" onClick={() => navigate('overview')}><span className="brand-mark"><Recycle size={23} /></span><span>ReclaimLoop<small>Waste recovery</small></span></button>
       <nav aria-label="Main navigation">{tabs.map(({ id, name, icon: Icon }) =>
         <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19} /><span>{name}</span>{tab === id && <span className="nav-dot" />}</button>)}</nav>
       <div className="rail-footer"><CircleHelp size={18} /><span>Need access?<small>Ask your workspace operator.</small></span></div>

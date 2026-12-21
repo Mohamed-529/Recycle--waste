@@ -18,7 +18,7 @@ from app.site_store import SiteStore
 @pytest.fixture
 def mongo_app(actors_file):
     uri = os.environ["WASTE_TEST_MONGO_URI"]
-    database = f"waste_test_{uuid4().hex}"
+    database = f"waste_test_{uuid4().hex[:16]}"
     mongo = MongoClient(uri, serverSelectionTimeoutMS=3000)
     assert mongo.admin.command("hello").get("setName"), "A real replica set is required"
     try:

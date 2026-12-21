@@ -1,4 +1,4 @@
-# Loopline UI verification
+# ReclaimLoop UI verification
 
 The React interface uses real same-origin FastAPI routes. A bearer token is entered at sign-in and stays in memory until sign-out or reload. Session and work-queue endpoints return scoped views. Only assignment and verification routes provide restricted location or evidence. The map and accessible list use masked coordinates. The MapLibre view uses a local grid background and makes no external tile requests.
 

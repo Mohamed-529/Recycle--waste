@@ -5,6 +5,7 @@
 !deploy/
 !deploy/Dockerfile.api
 !deploy/Dockerfile.web
+!deploy/Dockerfile.mongo
 !deploy/runtime.lock
 !deploy/nginx.conf
 !deploy/mongo_init.py
@@ -16,3 +17,9 @@
 !frontend/tests/**/*.ts
 !frontend/src/
 !frontend/src/**/*
+**/node_modules/
+**/dist/
+**/.venv/
+**/.runtime/
+**/test-results/
+**/playwright-report/
