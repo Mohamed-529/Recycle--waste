@@ -24,6 +24,16 @@
 
 Built by Mohamed Yusuff for **Arbiter Hacks V1 — Rethinking Waste**.
 
+## Try ReclaimLoop — access guide for visitors and judges
+
+**Public preview (no login required):** Open the [live application](https://reclaimloop.vercel.app/), select **Report waste**, upload a JPEG/PNG/WebP image (keep it under 4.5 MB for the hosted proxy), enter a locality ID such as `demo-area`, and click **Analyze image**. This invokes the actual server-side vision and material assessment path, not a simulated prediction. Inspect the returned bounding boxes, confidence and policy advice.
+
+**Full workspace (authorized operators):** Select **Sign in** and enter an operator-issued access token of **at least 32 characters** (the accepted length is 32–512). An arbitrary 32-character string is not a credential. Tokens are issued privately for the Reporter, Dispatcher, Collector, Recycler and Verifier roles. To change roles, sign out and connect with the corresponding authorized token. Report submission, hotspot search, recovery updates, evidence approval and impact access require the appropriate backend authorization.
+
+**Why access is restricted:** These roles can create reports, change collection assignments, inspect scoped evidence and approve receipts that affect recorded recovery totals. Publishing a privileged token or allowing anonymous role switching would undermine tenant isolation, auditability and the integrity of the impact ledger. The server checks token digests, tenant membership and role permissions; credentials are not embedded in the public frontend or repository.
+
+For hackathon evaluation, the recorded walkthrough and screenshots show the locally verified five-role lifecycle; reviewers can also try the public image-analysis feature without credentials when the API is available. Dedicated isolated judge credentials were generated privately, but the latest reported public authentication check returned a credentials-loading error; full cloud role access is therefore **not verified**. A one-click, isolated judge sandbox with server-controlled demo role switching is a planned accessibility improvement, not a feature of this release. The [local setup](#run-locally) provides a reproducible authorized five-role environment.
+
 ## The problem
 
 A waste report is a starting point, not proof of recycling. A photograph can show a littered location without establishing who collected it, what a facility accepted, or how much material actually entered recovery. Duplicate reports can also inflate the apparent workload and unverified estimates can inflate claimed impact.
