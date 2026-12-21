@@ -7,15 +7,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://reclaimloop-api.onrender.com/api/:path*"
+      "destination": "https://reclaimloop.onrender.com/api/:path*"
     },
     {
       "source": "/healthz",
-      "destination": "https://reclaimloop-api.onrender.com/healthz"
+      "destination": "https://reclaimloop.onrender.com/healthz"
     },
     {
       "source": "/readyz",
-      "destination": "https://reclaimloop-api.onrender.com/readyz"
+      "destination": "https://reclaimloop.onrender.com/readyz"
     },
     {
       "source": "/((?!api/|healthz$|readyz$|assets/).*)",
