@@ -59,7 +59,7 @@ Tracked configuration: `frontend/vercel.json`.
 - **Build Command**: `npm run build`
 - **Output Directory**: `dist`
 - **Environment Variables**: None required (bearer tokens exist only in React memory per tab and never in build env or `localStorage`/`sessionStorage`).
-- **Same-origin proxy step**: Before or during deployment, set the `destination` host in `frontend/vercel.json` (`https://reclaimloop-api.onrender.com`) to your actual Render service HTTPS URL so `/api/:path*`, `/healthz`, and `/readyz` proxy same-origin under `connect-src 'self'`.
+- **Same-origin proxy step**: Before or during deployment, set the `destination` host in `frontend/vercel.json` (`https://reclaimloop.onrender.com`) to your actual Render service HTTPS URL so `/api/:path*`, `/healthz`, and `/readyz` proxy same-origin under `connect-src 'self'`.
 
 ### C. Platform constraints
 - **Memory & workers**: Keep `--workers 1` (`intra_op_num_threads=2` in `OnnxYolo`) so CPU ONNXRuntime + FastAPI fits within Render’s 512 MiB Starter/Free memory ceiling (~170 MiB RSS). Free Render instances sleep after inactivity and incur cold-start latency on wake.
@@ -76,4 +76,4 @@ Tracked configuration: `frontend/vercel.json`.
 - Hardened images `loopline-api:phase9`, `loopline-web:phase9`, and `loopline-mongo:phase9` built cleanly and passed Trivy `image` (`--scanners vuln,secret --severity HIGH,CRITICAL`) and Trivy `config` (`--severity HIGH,CRITICAL deploy/`) scans with **0 CRITICAL, 0 HIGH, 0 misconfigurations, and 0 embedded secrets** (clearing the prior 77 HIGH / 2 CRITICAL Debian API findings and 107 HIGH / 1 CRITICAL Mongo findings).
 - `pip-audit` and `npm audit --audit-level=moderate` reported **0 vulnerabilities**; `Bandit` and `detect-secrets` passed with **0 findings**.
 - Isolated HTTPS Compose smoke (`https://localhost:18443`) verified local CA TLS trust, `/readyz` returning `200` when healthy and `503` when Mongo is stopped, foreign `Origin` returning `403`, ReclaimLoop visible branding, WCAG 2.1 AA `axe-core` compliance, and the full five-role workflow producing `10.2 kg` of verified `Demo` receipt-backed impact.
-- Public cloud staging remains **not deployed** by design (manual Vercel/Render deployment configurations prepared and verified; user deploys with private credentials).
+- Public Vercel and Render endpoints have been configured. The latest reported frontend check returned HTTP 200; the latest proxy readiness request timed out. Cloud redeployment and public five-role E2E remain unverified.
