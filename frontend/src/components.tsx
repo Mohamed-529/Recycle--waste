@@ -44,3 +44,10 @@ export function Coordinates({ value, onChange, accuracy = false }: {
   </div>
 }
 export function Status({ value }: { value: string }) { return <span className="badge">{human(value)}</span> }
+
+export function Loading({ label, variant = 'rows' }: { label: string; variant?: 'rows' | 'media' | 'metrics' }) {
+  return <div className="loading" role="status">
+    <span>{label}</span>
+    <div className={'skeleton skeleton-' + variant} aria-hidden="true"><i /><i /><i /></div>
+  </div>
+}

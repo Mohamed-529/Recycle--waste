@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Camera, ScanLine, Send } from 'lucide-react'
 import { api, digest, human, imageData, imageError, message, point, write, type Assessment, type Report, type Session } from './api'
-import { Coordinates, emptyLocation, ImagePreview, Status } from './components'
+import { Coordinates, emptyLocation, ImagePreview, Loading, Status } from './components'
 
 export function Capture({ token, session, signIn, onSite }: {
   token: string; session?: Session; signIn: () => void; onSite: (site: string) => void
@@ -56,7 +56,8 @@ export function Capture({ token, session, signIn, onSite }: {
       <div className="form-grid"><label>Locality ID<input value={locality} maxLength={64} onChange={e => { setLocality(e.target.value); setAnalysis(undefined) }} disabled={!!busy} /></label>
         <label>Condition<select value={condition} onChange={e => { setCondition(e.target.value); setAnalysis(undefined) }} disabled={!!busy}><option value="unknown">Unknown</option><option value="clean">Clean</option><option value="contaminated">Contaminated</option></select></label></div>
       <button className="button light" onClick={() => void analyze()} disabled={!!busy}><ScanLine size={17} />{busy === 'analyze' ? 'Analyzing…' : 'Analyze image'}</button>
-      {analysis && <section className="result" aria-label="Image assessment"><h3>{human(analysis.material)} material</h3>
+      {busy === 'analyze' && <Loading label="Analyzing evidence…" />}
+      {analysis && <section className="result assessment" aria-label="Image assessment" role="status"><h3>{human(analysis.material)} material</h3>
         <p>{analysis.recyclable === null ? 'Recyclability undetermined' : analysis.recyclable ? 'Accepted under the locality policy' : 'Not accepted under the locality policy'}</p><p>{analysis.advice}</p>
         {analysis.evidence.detections.length > 0 ? <ul>{analysis.evidence.detections.map((box, index) => <li key={index}>{human(box.label)} · {Math.round(box.confidence * 100)}% model confidence</li>)}</ul> : <p>No supported detection. Review the image manually.</p>}
         <small>Model {analysis.evidence.model_version}{analysis.policy_version && ' · Policy ' + analysis.policy_version}{analysis.policy_source && ' · ' + analysis.policy_source}</small></section>}

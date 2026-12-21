@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Activity, Recycle, Scale } from 'lucide-react'
 import { api, human, message, type Impact, type Session } from './api'
+import { Loading } from './components'
 
 const format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 })
 const day = (before: number) => new Date(Date.now() - before * 86_400_000).toISOString().slice(0, 10)
@@ -33,10 +34,11 @@ export function ImpactView({ token, session, signIn }: { token: string; session?
         <button className="button" disabled={busy}>{busy ? 'Loading…' : 'Load summary'}</button>
       </form>}
     {issue && <p className="error" role="alert">{issue}</p>}
-    {result && <div className="impact-results" role="status">
+    {busy && <Loading label="Loading verified receipt totals…" variant="metrics" />}
+    {!busy && result && <div className="impact-results" role="status">
       <p className="dataset-label">{result.dataset === 'demo' ? 'Demo dataset · Test receipts' : 'Operational dataset'}</p>
       <div className="shortcut-grid">
-        <div className="metric"><Scale size={20} /><strong>{format.format(Number(result.data.measured_diverted_kg))} <small>kg</small></strong><span>Measured accepted mass</span></div>
+        <div className="metric metric-primary"><Scale size={20} /><strong>{format.format(Number(result.data.measured_diverted_kg))} <small>kg</small></strong><span>Measured accepted mass</span></div>
         <div className="metric"><Recycle size={20} /><strong>{result.data.verified_receipts}</strong><span>Verified receipts</span></div>
         <div className="metric"><Activity size={20} /><strong>{result.data.modeled_kg_co2e === null ? 'Unavailable' : format.format(Number(result.data.modeled_kg_co2e)) + ' kg'}</strong><span>Modeled CO₂e</span></div>
       </div>

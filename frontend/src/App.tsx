@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, ArrowDownRight, ArrowRight, Camera, CircleHelp, Layers3, LocateFixed, LogIn, LogOut, Map, Recycle, Route } from 'lucide-react'
+import { Activity, ArrowRight, Camera, CircleHelp, Layers3, LocateFixed, LogIn, LogOut, Map, Recycle, Route } from 'lucide-react'
+import mark from './assets/reclaimloop.png'
+import { Loading } from './components'
 import { api, human, message, type Session, type Site } from './api'
 import { Capture } from './Capture'
 import { Hotspots } from './Hotspots'
@@ -69,7 +71,7 @@ export function App() {
   return <div className="shell">
     <a className="skip" href="#main">Skip to content</a>
     <aside className="rail">
-      <button className="brand" onClick={() => navigate('overview')}><span className="brand-mark"><Recycle size={23} /></span><span>ReclaimLoop<small>Waste recovery</small></span></button>
+      <button className="brand" onClick={() => navigate('overview')}><img className="brand-mark" src={mark} alt="" /><span>ReclaimLoop<small>Waste recovery</small></span></button>
       <nav aria-label="Main navigation">{tabs.map(({ id, name, icon: Icon }) =>
         <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19} /><span>{name}</span>{tab === id && <span className="nav-dot" />}</button>)}</nav>
       <div className="rail-footer"><CircleHelp size={18} /><span>Need access?<small>Ask your workspace operator.</small></span></div>
@@ -115,7 +117,6 @@ function Overview({ token, openSite, navigate }: {
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-body"><span className="hero-icon"><Recycle size={20} /></span><h2 id="hero-title">A clear path from<br />report to recovery.</h2><p>Document waste, coordinate collection, and track what recyclers actually accept.</p>
         <button className="button lime" onClick={() => navigate('report')}><Camera size={18} /> Report waste <ArrowRight size={17} /></button></div>
-      <div className="hero-pattern" aria-hidden="true"><i /><i /><i /><ArrowDownRight strokeWidth={1.3} /></div>
     </section>
     <div className="section-head"><div><h2>Workspace</h2><p>Find reports, manage recovery and review outcomes.</p></div></div>
     <div className="shortcut-grid">
@@ -127,7 +128,7 @@ function Overview({ token, openSite, navigate }: {
       {!token ? <p className="muted">Sign in to see reports and assignments for your role.</p> :
         issue ? <p role="alert" className="error">{issue}</p> : queue ? queue.length ?
           <ul className="record-list">{queue.slice(0, 4).map(row => <li key={row.site_id}><button onClick={() => openSite(row.site_id)}><span>Site {row.site_id.slice(0, 8)}</span><span className="badge">{human(row.status)}</span></button></li>)}</ul> :
-          <p className="muted">Your queue is empty.</p> : <p role="status" className="muted">Loading your queue…</p>}
+          <p className="muted">Your queue is empty.</p> : <Loading label="Loading your queue…" />}
     </section>
   </>
 }

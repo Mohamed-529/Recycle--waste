@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapPin, Search } from 'lucide-react'
 import { api, message, point, type Features, type Point } from './api'
-import { Coordinates, emptyLocation, Status } from './components'
+import { Coordinates, emptyLocation, Loading, Status } from './components'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 function MapCanvas({ center, features }: { center: Point; features: Features }) {
@@ -17,8 +17,11 @@ function MapCanvas({ center, features }: { center: Point; features: Features }) 
         attributionControl: false, dragRotate: false, pitchWithRotate: false, scrollZoom: false,
         style: { version: 8, sources: { reports: { type: 'geojson', data: features } }, layers: [
           { id: 'background', type: 'background', paint: { 'background-color': 'rgba(225,234,220,0.4)' } },
+          { id: 'report-halo', source: 'reports', type: 'circle', paint: {
+            'circle-radius': 17, 'circle-color': '#2b7757', 'circle-opacity': 0.18,
+          } },
           { id: 'reports', source: 'reports', type: 'circle', paint: {
-            'circle-radius': 9, 'circle-color': '#24584b', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3,
+            'circle-radius': 7, 'circle-color': '#24584b', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2,
           } },
         ] },
       })
@@ -55,11 +58,13 @@ export function Hotspots({ token, signIn, onSite }: { token: string; signIn: () 
       </form>
       {issue && <p className="error" role="alert">{issue}</p>}
       <h3>Site results</h3>
-      {!result ? <p className="muted">Search an area to see sites.</p> : <div role="status">{result.features.features.length} sites found</div>}
+      {!result && !busy && <p className="muted">Search an area to see sites.</p>}
+      {result && <div role="status">{result.features.features.length} sites found</div>}
       {result && <ul className="record-list">{result.features.features.map(feature => <li key={feature.id}><button onClick={() => onSite(feature.id)}><MapPin size={16} /><span>Site {feature.id.slice(0, 8)}</span><Status value={feature.properties.status} /></button></li>)}</ul>}
     </section>
     <section className="panel"><div className="section-head"><div><h2>Hotspot map</h2><p>Site positions are masked for privacy.</p></div></div>
-      {result ? <MapCanvas center={result.center} features={result.features} /> : <div className="map-surface map-placeholder"><MapPin size={34} /><span>Search to display nearby sites.</span></div>}
+      {busy && result && <p className="muted" role="status">Searching nearby sites…</p>}
+      {result ? <MapCanvas center={result.center} features={result.features} /> : busy ? <Loading label="Searching nearby sites…" variant="media" /> : <div className="map-surface map-placeholder"><MapPin size={34} /><span>Search to display nearby sites.</span></div>}
     </section>
   </div>
 }
