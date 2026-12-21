@@ -26,6 +26,10 @@ Built by Mohamed Yusuff for **Arbiter Hacks V1 — Rethinking Waste**.
 
 ## Try ReclaimLoop — access guide for visitors and judges
 
+> **JUDGES — TRY THE REAL AI WITHOUT SIGNING IN:** The public Report waste → Analyze image flow invokes actual CPU ONNX waste detection and material assessment. No mock prediction or access token is required for this preview.
+>
+> **THE CORE TECHNICAL DIFFERENTIATOR — FULL FIVE-ROLE RECOVERY:** Report → geospatial deduplication → assignment → collection → independent evidence review → verified recycler receipt → measurable impact. The full workflow requires a valid, operator-issued access token (32–512 characters) for the appropriate role. These are real backend operations, verified in the local release, not a scripted UI simulation. Public five-role sign-in remains unverified; see access details below.
+
 **Public preview (no login required):** Open the [live application](https://reclaimloop.vercel.app/), select **Report waste**, upload a JPEG/PNG/WebP image (keep it under 4.5 MB for the hosted proxy), enter a locality ID such as `demo-area`, and click **Analyze image**. This invokes the actual server-side vision and material assessment path, not a simulated prediction. Inspect the returned bounding boxes, confidence and policy advice.
 
 **Full workspace (authorized operators):** Select **Sign in** and enter an operator-issued access token of **at least 32 characters** (the accepted length is 32–512). An arbitrary 32-character string is not a credential. Tokens are issued privately for the Reporter, Dispatcher, Collector, Recycler and Verifier roles. To change roles, sign out and connect with the corresponding authorized token. Report submission, hotspot search, recovery updates, evidence approval and impact access require the appropriate backend authorization.
