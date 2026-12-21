@@ -7,6 +7,7 @@ from .detection_api import routes
 from .domain import Assessment, AssessmentRequest, assess
 from .impact_api import router as impact_router
 from .onnx_detector import configured_detector
+from .readiness import readiness_routes
 from .recovery_api import verification_routes
 from .recovery_views import router as recovery_views
 from .session_api import router as session_router
@@ -51,6 +52,7 @@ def create_app(
     api.include_router(recovery_views)
     api.include_router(impact_router)
     api.include_router(session_router)
+    api.include_router(readiness_routes(get_detector))
     return api
 
 

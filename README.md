@@ -1,37 +1,25 @@
-# Recycle Waste
+# Loopline
 
-A waste recovery and recycling operations prototype for Arbiter Hacks V1 — Rethinking Waste.
+Loopline is a waste recovery workspace for Arbiter Hacks V1’s Rethinking Waste track. Capture a site, identify visible litter, group recurring reports, coordinate recovery, verify recycler receipts, and measure the kilograms accepted.
 
-## Mission
-Turn waste reports into actionable recovery workflows and verifiable recycling outcomes.
+## Roles
 
-## Product workflow
-Capture waste evidence → identify material → assess recyclability → deduplicate reports → coordinate collection → verify recovery → measure diversion.
+- **Reporter** analyzes an image and submits an evidence-backed waste report with consent.
+- **Dispatcher** triages a site and assigns a collector and recycler.
+- **Collector** accepts work, records pickup and delivery, and submits cleanup evidence.
+- **Recycler** submits an acknowledged weighing linked to its source receipt.
+- **Verifier** checks cleanup and receipt evidence independently and closes recovery.
 
-## Implementation status
-The initial FastAPI assessment policy accepts user-supplied material observations and flags ambiguous or contaminated materials for review. Live vision inference, geospatial persistence, collection dispatch and verified impact reporting are planned. Automated tests are included; execution status is not yet verified.
+## Run it
 
-## Architecture
-- Python / FastAPI: typed API contracts and assessment policy.
-- MongoDB / GeoJSON: planned spatial indexing and persistence.
-- React / TypeScript: planned citizen and operator interfaces.
-- Provider-independent vision and evidence processing: planned.
+Use the [release setup](docs/phase-9-release.md) for TLS containers, a persistent MongoDB replica set, and runtime credential provisioning. For development, install backend/requirements-dev.txt, mount a reviewed local ONNX model and provide scoped credentials as described in the [detection](docs/phase-1-detection.md) and [geospatial](docs/phase-3-geospatial.md) guides. Launch FastAPI on port 8190 and run npm ci then npm run dev in frontend. Vite proxies the API on the same origin.
 
-## Local development
-```bash
-cd backend
-python -m venv .venv
-# Activate the virtual environment for your OS.
-pip install -r requirements.txt
-pytest -q
-uvicorn app.main:app --reload
-```
+## Verification
 
-API documentation: http://127.0.0.1:8000/docs
+Run python scripts/ui_gate.py with the model and Mongo test settings. The gate combines frontend lint, strict TypeScript, unit tests, browser/accessibility checks, npm audit and the existing backend quality and real integration gate. See [phase evidence](docs/phase-status.md) and the [demo plan](docs/submission-demo.md).
 
-## Engineering documentation
-- [Architecture and roadmap](docs/re-04-architecture.md)
-- [Research and source attribution](docs/re-01-02-blueprint.md)
-- [Engineering tradeoffs](docs/re-03-drawbacks.md)
+## Limits and attribution
 
-Measured recycling outcomes will require verified recovery receipts. Estimated environmental impact will be reported separately.
+The verified smoke model detects general litter. Locality rules and field calibration are required for material-specific decisions. Test receipts are labeled Demo and actual recoveries require participating facilities. CO₂e is modeled only when regional factors are configured. The map intentionally shows masked coordinates and uses no external tile service.
+
+JunkSnap informed the architecture research. Loopline’s implementation and UI were authored independently. See the [source and license register](docs/source-provenance.md), including the separate model artifact terms in the detection guide.

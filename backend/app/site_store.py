@@ -3,6 +3,7 @@
 import asyncio
 from datetime import UTC, datetime
 from math import cos, pi
+from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -25,6 +26,7 @@ Document = dict[str, Any]
 class SiteSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="WASTE_MONGO_")
     uri: str = ""
+    uri_file: Path | None = None
     database: str = "waste_recovery"
     similarity_review: float = Field(default=0.82, ge=0, le=1)
 
@@ -205,4 +207,5 @@ def _geohash(location: Point) -> str:
 
 def configured_store() -> SiteStore | None:
     settings = SiteSettings()
-    return SiteStore(settings.uri, settings.database, settings.similarity_review) if settings.uri else None
+    uri = settings.uri_file.read_text(encoding="utf-8").strip() if settings.uri_file else settings.uri
+    return SiteStore(uri, settings.database, settings.similarity_review) if uri else None

@@ -1,0 +1,119 @@
+services:
+  mongo:
+    image: mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    user: "999:999"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        install -m 400 /run/secrets/mongo_key /tmp/replica.key
+        exec docker-entrypoint.sh mongod --replSet loopline --keyFile /tmp/replica.key --bind_ip_all
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: loopline_admin
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_admin
+    secrets: [mongo_admin, mongo_key]
+    volumes:
+      - mongo_data:/data/db
+    networks: [storage]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  mongo-init:
+    image: loopline-api:${WASTE_IMAGE_TAG:-local}
+    command: ["python", "mongo_init.py"]
+    depends_on:
+      mongo:
+        condition: service_started
+    environment:
+      WASTE_MONGO_DATABASE: loopline
+    secrets: [mongo_admin, mongo_app_password]
+    networks: [storage]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    restart: "no"
+
+  api:
+    image: loopline-api:${WASTE_IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+      args:
+        RELEASE_REVISION: ${WASTE_RELEASE_REVISION:-local}
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    environment:
+      WASTE_MONGO_URI_FILE: /run/secrets/mongo_uri
+      WASTE_MONGO_DATABASE: loopline
+      WASTE_CREDENTIALS_PATH: /run/secrets/actors
+      WASTE_VISION_PATH: ${WASTE_CONTAINER_MODEL:-/evidence/model.onnx}
+      WASTE_VISION_DIGEST: ${WASTE_MODEL_DIGEST:?Set the reviewed model digest}
+      WASTE_VISION_VERSION: ${WASTE_MODEL_VERSION:-camthink-litter-yolov8-file-621}
+      WASTE_VISION_LABELS: ${WASTE_MODEL_LABELS:-'["litter"]'}
+      WASTE_VISION_THRESHOLD: ${WASTE_MODEL_THRESHOLD:-0.10}
+      WASTE_POLICY_PATH: /run/secrets/policies
+      WASTE_IMPACT_FACTORS_PATH: /run/secrets/factors
+    secrets: [mongo_uri, actors, policies, factors]
+    volumes:
+      - type: bind
+        source: ${WASTE_MODEL_PATH:?Set the reviewed model path}
+        target: /evidence/model.onnx
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [proxy, storage]
+    restart: unless-stopped
+
+  web:
+    image: loopline-web:${WASTE_IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        RELEASE_REVISION: ${WASTE_RELEASE_REVISION:-local}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WASTE_BIND_ADDRESS:-127.0.0.1}:${WASTE_HTTPS_PORT:-8443}:8443"
+    secrets: [tls_chain, tls_key]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [proxy]
+    restart: unless-stopped
+
+networks:
+  storage:
+    internal: true
+  proxy:
+
+volumes:
+  mongo_data:
+
+secrets:
+  mongo_admin:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/mongo-admin
+  mongo_key:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/mongo-key
+  mongo_app_password:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/mongo-app
+  mongo_uri:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/mongo-uri
+  actors:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/actors.json
+  policies:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/policies.json
+  factors:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/factors.json
+  tls_chain:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/tls.crt
+  tls_key:
+    file: ${WASTE_RELEASE_DIR:?Set release directory}/tls.key
